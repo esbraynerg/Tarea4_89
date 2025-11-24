@@ -1,0 +1,100 @@
+//Código de las consultas y análisis de resultados
+
+//CONSULTAS BÁSICAS
+
+//Inserción
+
+db.esp_facturacion.insertOne({ year: 2025, month: 11, codigo_ruta: 100000101, codigo_interno: 90101, nombres: "Juan Pérez", documento: 1032145678, direccion: "CL 12 34A 56", barrio: "El Prado", uso: "residencial", estrato: 3, maneja_acu: true, maneja_alc: true, maneja_aseo: true, cargo_fijo_acu: 3000, cargo_fijo_alc: 600, cargo_fijo_aseo: 5000,  lectura_anterior: 200, lectura_actual: 250, m3: 50, valor_m3_acu: 1800, valor_m3_alc: 600, total_acueducto: 93000, total_alcantarillado: 30600, total_aseo: 5000, meses_atraso: 2, valor_deuda: 6000, total_factura: 134600 })
+
+db.esp_facturacion.insertOne({ year: 2025, month: 11, codigo_ruta: 100000102, codigo_interno: 90102, nombres: "María Gómez", documento: 1029876543, direccion: "K 15 22B 33", barrio: "San José", uso: "comercial", estrato: 11, maneja_acu: true, maneja_alc: false, maneja_aseo: true, cargo_fijo_acu: 5000, cargo_fijo_alc: 0, cargo_fijo_aseo: 7000, lectura_anterior: 100, lectura_actual: 150, m3: 50, valor_m3_acu: 1800, valor_m3_alc: 600, total_acueducto: 95000, total_alcantarillado: 0, total_aseo: 7000, meses_atraso: 3, valor_deuda: 9000, total_factura: 111000 })
+
+//Selección
+
+db.esp_facturacion.find({ maneja_acu: true })
+
+db.esp_facturacion.find({ estrato: 12, maneja_aseo: true })
+
+//Actualización
+
+db.esp_facturacion.updateOne({ documento: 1021135622 }, { $set: { barrio: "San Gabriel" } })
+
+db.esp_facturacion.updateOne({ codigo_ruta: 100000021 }, { $inc: { meses_atraso: 1, valor_deuda: 5000, total_factura: 59500 } })
+
+//Eliminación
+
+db.esp_facturacion.deleteOne({ codigo_ruta: 100000002 })
+
+db.esp_facturacion.deleteOne({ codigo_interno: 90005 })
+
+
+//CONSULTAS CON FILTROS Y OPERADORES
+
+//Filtros
+
+//por campo
+
+db.esp_facturacion.find({ estrato: 3 })
+
+//por rango
+
+db.esp_facturacion.find({ total_factura: { $gte: 50000, $lte: 70000 } })
+
+//Operadores
+
+//$and
+
+db.esp_facturacion.find({ $and: [{ estrato: 3 }, { maneja_acu: true } ]})
+
+//$or
+
+db.esp_facturacion.find({ $or: [{ estrato: 1 }, { estrato: 6 } ]})
+
+//$not
+
+db.esp_facturacion.find({ maneja_acu: { $not: { $eq: true } }})
+
+//$gt
+
+db.esp_facturacion.find({ total_factura: { $gt: 50000 } })
+
+//$lt
+
+db.esp_facturacion.find({ total_factura: { $lt: 40000 } })
+
+//$gte
+
+db.esp_facturacion.find({ total_factura: { $gte: 50000 } })
+
+//$lte
+
+db.esp_facturacion.find({ total_factura: { $lte: 30000 } })
+
+//$ne
+
+db.esp_facturacion.find({ estrato: { $ne: 3 } })
+
+//CONSULTAS DE AGREGACION
+
+//contar
+
+db.esp_facturacion.aggregate([ { $count: "total_usuarios" } ])
+
+//sumar
+
+db.esp_facturacion.aggregate([ { $group: { _id: null, suma_total_facturas: { $sum: "$total_factura" } }}])
+
+//promedio
+
+db.esp_facturacion.aggregate([ { $group: { _id: null, promedio_m3: { $avg: "$m3" } }}])
+
+//maximo
+
+db.esp_facturacion.aggregate([ { $group: { _id: null, factura_maxima: { $max: "$total_factura" } }}])
+
+//minimo
+
+db.esp_facturacion.aggregate([ { $group: { _id: null, factura_minima: { $min: "$total_factura" } }}])
+
+//suma
+
+db.esp_facturacion.aggregate([ { $group: {_id: {barrio: "$barrio", meses_atraso: "$meses_atraso" }, total_deuda: { $sum: "$valor_deuda" }, usuarios: { $sum: 1 } }}, { $sort: { "_id.barrio": 1, "_id.meses_atraso": 1 }}])
